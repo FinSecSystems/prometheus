@@ -801,3 +801,11 @@ groups:
       summary: "DNS via {{ $labels.instance }} ({{ $labels.job }}) fails"
       description: "The DNS query through {{ $labels.instance }} has failed or timed out (5 s) for 3 minutes."
 
+  - alert: clamav_providence_stale
+    expr: time() - clamav_providence_last_success_timestamp_seconds > 10 * 86400 or clamav_providence_ok == 0 or absent(clamav_providence_last_success_timestamp_seconds)
+    for: 30m
+    labels:
+      severity: warning
+    annotations:
+      summary: "ClamAV definitions of providence not updated for 10 days"
+      description: "scripts/clamav-providence.sh (cron Sunday 22:30) did not copy fresh definitions to providence, so its Monday virus scan runs on old signatures. See docs/providence-clamav.md and ~/clamav-providence.log."
